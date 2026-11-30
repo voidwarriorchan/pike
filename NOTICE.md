@@ -7,7 +7,7 @@ authors.
 - **The extensions and pike's own code**: MIT, copyright (c) 2026
   voidwarriorchan, portions copyright (c) 2026 juicesharp. See `LICENSE`.
 - **Pi** (`@earendil-works/pi-coding-agent` and its `pi-*` libraries): MIT,
-  copyright (c) 2025 Mario Zechner; its license is reproduced below, since
+  copyright (c) 2026 Earendil Inc.; its license is reproduced below, since
   its packages do not carry the file. Its documentation, examples, themes
   and changelog are shipped beside the executable unchanged.
 - **Every other bundled package**: see `THIRD-PARTY-NOTICES.md` beside the
@@ -27,7 +27,7 @@ Anthropic's, under the terms its own `LICENSE.md` points to.
 ```text
 MIT License
 
-Copyright (c) 2025 Mario Zechner
+Copyright (c) 2026 Earendil Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

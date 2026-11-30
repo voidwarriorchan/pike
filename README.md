@@ -122,8 +122,6 @@ does for Pi's own binary.
 - Pi's check for a newer Pi is off, since it would name Pi's installer.
   `pike update` updates the executable; `pike update --extensions` and
   `pike update --models` are Pi's and unchanged.
-- Pi's install report to pi.dev, and the attribution it adds to provider
-  requests while that report is on, are off. `PI_TELEMETRY=1` turns them on.
 - Hands starts its background processes by running the executable again, and
   keeps their state under `~/.pike/agent/orderer/`.
 
