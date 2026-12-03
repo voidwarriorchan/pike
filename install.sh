@@ -44,7 +44,8 @@ sha256_of() {
 case $(uname -s) in
   Darwin) os=darwin ;;
   Linux) os=linux ;;
-  *) fail "no build for $(uname -s); the platforms are macOS and Linux" ;;
+  MINGW* | MSYS* | CYGWIN*) fail "this is a Windows shell; use install.ps1 there" ;;
+  *) fail "no build for $(uname -s); the platforms are macOS, Linux and Windows" ;;
 esac
 case $(uname -m) in
   arm64 | aarch64) arch=arm64 ;;

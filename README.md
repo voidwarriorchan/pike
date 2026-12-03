@@ -26,28 +26,49 @@ Or with the installer script:
 curl -fsSL https://github.com/voidwarriorchan/pike/releases/latest/download/install.sh | sh
 ```
 
-It downloads the archive for your machine, checks it against the release's
-`SHA256SUMS`, unpacks it under `~/.local/share/pike/versions/` and links
-`~/.local/bin/pike` to it. `PIKE_INSTALL_DIR` and `PIKE_BIN_DIR` move the two
-locations.
+On Windows, with Scoop:
 
-There are builds for macOS and Linux, each on arm64 and x64. Linux needs
-glibc, so Alpine is not supported, and there is no Windows build.
+```powershell
+scoop bucket add voidwarriorchan https://github.com/voidwarriorchan/scoop-bucket
+scoop install voidwarriorchan/pike
+```
+
+Or with the PowerShell installer:
+
+```powershell
+powershell -c "irm https://github.com/voidwarriorchan/pike/releases/latest/download/install.ps1 | iex"
+```
+
+The installer scripts download the archive for your machine, check it
+against the release's `SHA256SUMS`, and install it under
+`~/.local/share/pike/versions/` with `~/.local/bin/pike` linked to it. Scoop
+installs it under `%USERPROFILE%\scoop\apps\pike\current`; the PowerShell
+installer installs it under `%LOCALAPPDATA%\pike\versions\` and writes
+`%LOCALAPPDATA%\pike\bin\pike.cmd`, which you add to `PATH`.
+`PIKE_INSTALL_DIR` and `PIKE_BIN_DIR` move the two installer locations on
+either platform.
+
+There are builds for macOS, Linux and Windows, each on arm64 and x64. Linux
+needs glibc, so Alpine is not supported. Windows builds need Windows 10 or
+later; the PowerShell installer needs version 1803 or later, whose `tar.exe`
+unpacks the archive, while Scoop brings its own extractor.
 
 ## Update and uninstall
 
 | Installed with | Update | Uninstall |
 | --- | --- | --- |
 | Homebrew | `brew upgrade voidwarriorchan/tap/pike` | `brew uninstall voidwarriorchan/tap/pike` |
+| Scoop | `scoop update pike` | `scoop uninstall pike` |
 | The installer script | `pike update` | delete `~/.local/share/pike` and `~/.local/bin/pike` |
+| The Windows installer | `pike update` | delete `%LOCALAPPDATA%\pike` and the `%LOCALAPPDATA%\pike\bin` entry in `PATH` |
 
 `pike update` runs the installer from the latest release. It keeps the
 version it replaces, which a session still running reads its themes from, and
-removes older ones. On a Homebrew installation it changes nothing and names
-the `brew` command instead.
+removes older ones. On a Homebrew or Scoop installation it changes nothing
+and names the package manager's command instead.
 
-Your settings, logins and sessions are in `~/.pike`, which neither uninstall
-removes.
+Your settings, logins and sessions are in `~/.pike` (`%USERPROFILE%\.pike` on
+Windows), which none of these uninstalls removes.
 
 ## First run
 
@@ -68,6 +89,7 @@ processes (hands, suggest, translate) stay off until you switch them on:
 | openai-fast | Priority requests on OpenAI and Codex models | `/fast on`, per session |
 | suggest | The next prompt, predicted and drawn as ghost text; Tab fills it in | `/suggest on` |
 | translate | Japanese prompts rewritten into English for the model, and its answers shown in Japanese | `/translate on` |
+| antigravity | Google Antigravity's own agent as a model, run through Google's `agy` CLI with your Antigravity sign-in | Install `agy` and sign in to it; without it nothing is listed |
 
 `pike config` lists the built-in extensions and turns any of them off; so does
 `"extensions": ["-builtin:translate"]` in `~/.pike/agent/settings.json`.
@@ -103,7 +125,7 @@ either seeing the other's settings, logins or sessions:
 | Pi | pike |
 | --- | --- |
 | `pi` | `pike` |
-| `~/.pi/agent/` | `~/.pike/agent/` |
+| `~/.pi/agent/` | `~/.pike/agent/` (`%USERPROFILE%\.pike\agent\` on Windows) |
 | `.pi/` in a project | `.pike/` |
 | `PI_CODING_AGENT_DIR`, `PI_CODING_AGENT_SESSION_DIR` | `PIKE_CODING_AGENT_DIR`, `PIKE_CODING_AGENT_SESSION_DIR` |
 
@@ -123,7 +145,8 @@ does for Pi's own binary.
   `pike update` updates the executable; `pike update --extensions` and
   `pike update --models` are Pi's and unchanged.
 - Hands starts its background processes by running the executable again, and
-  keeps their state under `~/.pike/agent/orderer/`.
+  keeps their state under `~/.pike/agent/orderer/`. On Windows its socket is
+  a named pipe, and it stops children through `taskkill`.
 
 ## License
 
