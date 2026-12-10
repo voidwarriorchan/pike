@@ -82,6 +82,7 @@ processes (hands, suggest, translate) stay off until you switch them on:
 | Extension | What it adds | Before it does anything |
 | --- | --- | --- |
 | footer, quota | Working tree, model and subscription quota in the footer | Nothing |
+| input-limits | Keeps long multimodal sessions under model request-byte and image limits, and recovers when a server rejects an oversized body | Nothing |
 | choose | Choice lists the model can put to you (`/choose`) | Nothing |
 | session-recall | The model can search, read and query your past sessions | Nothing |
 | hands, hands-models | Background tasks in a read-only, isolated or direct workspace, whose patches you choose to apply | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
