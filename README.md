@@ -82,15 +82,15 @@ processes (hands, suggest, translate) stay off until you switch them on:
 | Extension | What it adds | Before it does anything |
 | --- | --- | --- |
 | footer, quota | Working tree, model and subscription quota in the footer | Nothing |
+| google-ai-ultra | Multiple Google AI Ultra plan accounts (`google-ai-ultra-<id>`) and `google-ai-ultra-auto` routing by nearest reset and burst load | `/google-ai-ultra add <id>`, then `/login google-ai-ultra-<id>` |
 | input-limits | Keeps long multimodal sessions under model request-byte and image limits, and recovers when a server rejects an oversized body | Nothing |
-| choose | Choice lists the model can put to you (`/choose`) | Nothing |
+| choose | Choice lists the model can put to you (`choose` tool) | Nothing |
 | session-recall | The model can search, read and query your past sessions | Nothing |
-| hands, hands-models | Background tasks in a read-only, isolated or direct workspace, whose patches you choose to apply | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
+| hands | Background tasks in a read-only, isolated or direct workspace, whose patches you choose to apply | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
 | exa | Web search and page fetching through Exa | `/exa` once, to save an Exa API key |
 | openai-fast | Priority requests on OpenAI and Codex models | `/fast on`, per session |
 | suggest | The next prompt, predicted and drawn as ghost text; Tab fills it in | `/suggest on` |
 | translate | Japanese prompts rewritten into English for the model, and its answers shown in Japanese | `/translate on` |
-| antigravity | Google Antigravity's own agent as a model, run through Google's `agy` CLI with your Antigravity sign-in | Install `agy` and sign in to it; without it nothing is listed |
 
 `pike config` lists the built-in extensions and turns any of them off; so does
 `"extensions": ["-builtin:translate"]` in `~/.pike/agent/settings.json`.
@@ -145,9 +145,8 @@ does for Pi's own binary.
 - Pi's check for a newer Pi is off, since it would name Pi's installer.
   `pike update` updates the executable; `pike update --extensions` and
   `pike update --models` are Pi's and unchanged.
-- Hands starts its background processes by running the executable again, and
-  keeps their state under `~/.pike/agent/orderer/`. On Windows its socket is
-  a named pipe, and it stops children through `taskkill`.
+- Hands forks its child workers by running the executable again, and keeps
+  task state in `~/.pike/agent/hands.sqlite`.
 
 ## License
 
