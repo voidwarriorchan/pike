@@ -99,10 +99,23 @@ previous=
 if [ -L "$bin_dir/pike" ]; then
   previous=$(dirname "$(readlink "$bin_dir/pike")")
 fi
+# Remember only a real upgrade from our own versioned launcher. The hash
+# detects a changed executable before an offline rollback switches the link.
+if [ "$previous" != "$target" ]; then
+  rm -f "$target/rollback.txt"
+  before=${previous##*/}
+  if [ -n "$previous" ] && [ "$previous" = "$install_dir/versions/$before" ] &&
+    [ "$(readlink "$bin_dir/pike")" = "$previous/pike" ] &&
+    [ -x "$previous/pike" ] && [ ! -L "$previous" ] && [ ! -L "$previous/pike" ]; then
+    digest=$(sha256_of "$previous/pike")
+    printf '%s %s\n' "$before" "$digest" > "$target/rollback.txt"
+  fi
+fi
 mkdir -p "$bin_dir"
 ln -sf "$target/pike" "$bin_dir/.pike.$$"
 mv -f "$bin_dir/.pike.$$" "$bin_dir/pike"
 for kept in "$install_dir"/versions/*; do
+  [ "$previous" != "$target" ] || break
   [ -d "$kept" ] || continue
   [ "$kept" = "$target" ] || [ "$kept" = "$previous" ] || rm -rf "$kept"
 done

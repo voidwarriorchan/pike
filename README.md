@@ -53,6 +53,16 @@ needs glibc, so Alpine is not supported. Windows builds need Windows 10 or
 later; the PowerShell installer needs version 1803 or later, whose `tar.exe`
 unpacks the archive, while Scoop brings its own extractor.
 
+## Check an installation
+
+Run `pike doctor` or `pike doctor --json`. Both check the installed versions,
+who updates this copy, whether the agent's settings parse, and the optional
+Claude bridge's registration and dependencies. They don't start a session,
+contact a provider, download anything, refresh the bridge or change files.
+A bridge you chose not to install is healthy. Use `--agent-dir <dir>` to
+check a different agent directory. No account contents or personal paths
+are printed. Exit codes: 0 healthy, 1 problems found, 2 usage error.
+
 ## Update and uninstall
 
 | Installed with | Update | Uninstall |
@@ -66,6 +76,16 @@ unpacks the archive, while Scoop brings its own extractor.
 version it replaces, which a session still running reads its themes from, and
 removes older ones. On a Homebrew or Scoop installation it changes nothing
 and names the package manager's command instead.
+
+For **script installations only**, `pike update --rollback` switches the link
+or Windows launcher back to the previous version recorded by the installer.
+It works offline, leaves both releases in place and does not touch settings,
+sessions or the installed bridge. Start a new session to use the restored
+version. A first installation, or one without a rollback record, has no such
+target. Use the same `PIKE_INSTALL_DIR`, `PIKE_BIN_DIR` and agent directory as
+for the upgrade. A changed executable, mismatched launcher or incompatible
+bridge dependencies cause a refusal, not an automatic repair. Use Homebrew
+or Scoop to manage versions they installed.
 
 Your settings, logins and sessions are in `~/.pike` (`%USERPROFILE%\.pike` on
 Windows), which none of these uninstalls removes.
@@ -81,14 +101,14 @@ processes (hands, suggest, translate) stay off until you switch them on:
 
 | Extension | What it adds | Before it does anything |
 | --- | --- | --- |
-| footer, quota | Working tree, model and subscription quota in the footer | Nothing |
-| google-ai-ultra | Multiple Google AI Ultra plan accounts (`google-ai-ultra-<id>`) and `google-ai-ultra-auto` routing by nearest reset and burst load | `/google-ai-ultra add <id>`, then `/login google-ai-ultra-<id>` |
-| input-limits | Keeps long multimodal sessions under model request-byte and image limits, and recovers when a server rejects an oversized body | Nothing |
+| footer, quota | Working tree, model and quota in the footer; `~` marks stale readings. `/quota` shows resets and `/footer stats` shows branch usage | Nothing |
+| google-ai-ultra | Multiple Google AI Ultra plan accounts (`google-ai-ultra-<id>`) and automatic routing; `/google-ai-ultra status` explains the last placement | `/google-ai-ultra add <id>`, then `/login google-ai-ultra-<id>` |
+| input-limits | Recovers from oversized requests; `/input-limits` reports reductions and recovery history | Nothing |
 | choose | Choice lists the model can put to you (`choose` tool) | Nothing |
-| session-recall | The model can search, read and query your past sessions | Nothing |
-| hands | Background tasks in a read-only, isolated or direct workspace, whose patches you choose to apply | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
-| exa | Web search and page fetching through Exa | `/exa` once, to save an Exa API key |
-| openai-fast | Priority requests on OpenAI and Codex models | `/fast on`, per session |
+| session-recall | The model can filter, search and read individual branches of past sessions | Nothing |
+| hands | Background tasks with explicit patch staging; `/hands inspect <id>` shows reports and usage | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
+| exa | Exa search with domain/date filters and highlights; balanced excerpts for large batches | `/exa` once, to save an Exa API key |
+| openai-fast | Priority requests; `/fast status` shows the requested and reported service tiers | `/fast on`, per session |
 | suggest | The next prompt, predicted and drawn as ghost text; Tab fills it in | `/suggest on` |
 | translate | Japanese prompts rewritten into English for the model, and its answers shown in Japanese | `/translate on` |
 
@@ -110,7 +130,8 @@ This downloads the SDK from npm into `~/.pike/agent/claude-bridge`, a few
 hundred megabytes because Claude Code comes with it, and switches the bridge
 on. It needs no Node or npm. Then start `pike` and choose a `claude-personal`
 model; `/claude-login` signs in if Claude Code is not logged in on this
-machine already. The SDK and your subscription are Anthropic's, under
+machine already. `/claude-status` shows observed availability and the last
+routing decision without a new request. The SDK and your subscription are Anthropic's, under
 Anthropic's terms, which the SDK's `LICENSE.md` points to.
 
 After an upgrade pike keeps the bridge in step by itself. When a new version

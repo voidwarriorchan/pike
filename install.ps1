@@ -157,16 +157,25 @@ try {
 
   # A session of the version the shim named until now still reads its assets,
   # so that one stays; anything older goes.
+  $ShimEncoding = [System.Text.Encoding]::GetEncoding(
+    [System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage
+  )
   $Previous = $null
   $Shim = Join-Path $BinDir "pike.cmd"
   if (Test-Path -LiteralPath $Shim -PathType Leaf) {
-    $Text = Get-Content -Raw -LiteralPath $Shim
+    $Text = [System.IO.File]::ReadAllText($Shim, $ShimEncoding)
     $Match = [regex]::Match($Text, "versions\\([^\\]+)\\pike\.exe")
     if ($Match.Success) {
-      $Previous = Join-Path $VersionsDir $Match.Groups[1].Value
+      $Before = $Match.Groups[1].Value
+      $Candidate = Join-Path $VersionsDir $Before
+      if ($Before -match "^[0-9][0-9A-Za-z.+-]*$" -and
+          $Text -eq "@ECHO off`r`n`"$Candidate\pike.exe`" %*`r`n") {
+        $Previous = $Candidate
+      }
     }
   }
   foreach ($Kept in Get-ChildItem -LiteralPath $VersionsDir -Directory -ErrorAction SilentlyContinue) {
+    if ($Target -eq $Previous) { break }
     if (($Kept.FullName -ne $Target) -and ($Kept.FullName -ne $Previous)) {
       Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $Kept.FullName
     }
@@ -174,10 +183,17 @@ try {
 
   New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
   $ShimContent = "@ECHO off`r`n`"$Target\pike.exe`" %*`r`n"
-  $ShimEncoding = [System.Text.Encoding]::GetEncoding(
-    [System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage
-  )
   [System.IO.File]::WriteAllText($Shim, $ShimContent, $ShimEncoding)
+  # Bind rollback to both the retained executable and this exact OEM shim.
+  if ($Previous -ne $Target) {
+    $Record = Join-Path $Target "rollback.txt"
+    Remove-Item -LiteralPath $Record -Force -ErrorAction SilentlyContinue
+    if ($Previous -and (Test-Path -LiteralPath (Join-Path $Previous "pike.exe") -PathType Leaf)) {
+      $PriorHash = (Get-FileHash -LiteralPath (Join-Path $Previous "pike.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+      $ShimHash = (Get-FileHash -LiteralPath $Shim -Algorithm SHA256).Hash.ToLowerInvariant()
+      [System.IO.File]::WriteAllText($Record, "$Before $PriorHash $ShimHash", [System.Text.Encoding]::ASCII)
+    }
+  }
 
   Write-Host "pike $Version is installed: $Shim"
   $PathEntries = $env:PATH -split ";"
