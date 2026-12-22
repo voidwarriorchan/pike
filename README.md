@@ -97,14 +97,18 @@ signs in to a provider, or start it with a provider's API key in the
 environment. `docs/providers.md` beside the executable lists the providers.
 
 These extensions are built in. The ones that cost requests or start background
-processes (hands, suggest, translate) stay off until you switch them on:
+processes (cua-driver, hands, suggest, translate) stay off until you switch
+them on:
 
 | Extension | What it adds | Before it does anything |
 | --- | --- | --- |
 | footer, quota | Working tree, model and quota in the footer; `~` marks stale readings. `/quota` shows resets and `/footer stats` shows branch usage | Nothing |
+| antigravity | Google’s own agent and tools through the official CLI, with independent 5-hour and weekly quota | Install `agy`, run `agy login`, then `/antigravity status` |
+| gemini-auto | Sticky Gemini routing: prefer Antigravity, then fall back to Google AI Ultra before work begins | Run `/gemini-auto login`, then choose `gemini-auto/gemini-4-neon` in `/model` |
 | google-ai-ultra | Multiple Google AI Ultra plan accounts (`google-ai-ultra-<id>`) and automatic routing; `/google-ai-ultra status` explains the last placement | `/google-ai-ultra add <id>`, then `/login google-ai-ultra-<id>` |
 | input-limits | Recovers from oversized requests; `/input-limits` reports reductions and recovery history | Nothing |
 | choose | Choice lists the model can put to you (`choose` tool) | Nothing |
+| cua-driver | Background desktop and browser automation through [Cua Driver](https://cua.ai/cua-driver); `/cua-driver status` checks daemon and macOS TCC grants | Install `cua-driver`, grant permissions on macOS, then `/cua-driver on` |
 | session-recall | The model can filter, search and read individual branches of past sessions | Nothing |
 | hands | Background tasks with explicit patch staging; `/hands inspect <id>` shows reports and usage | `/hands on`, then `/hands-models` once, to choose the models tasks may use |
 | exa | Exa search with domain/date filters and highlights; balanced excerpts for large batches | `/exa` once, to save an Exa API key |
